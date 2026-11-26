@@ -1,5 +1,6 @@
 import { shell } from "./components/common/shell.js";
 import { activeRoute } from "./router/router.js";
+import { isRecoveryRoute } from "./router/recovery.js";
 import { clearSession, session } from "./stores/session.js";
 import { config as getConfig } from "./stores/workbench.js";
 import { el } from "./utils/dom.js";
@@ -8,6 +9,7 @@ import { overview } from "./pages/overview.js";
 import { casesPage } from "./pages/cases.js";
 import { runsPage } from "./pages/runs.js";
 import { evidencePage } from "./pages/evidence.js";
+import { bootRecovery } from "./app/recovery.js";
 
 const root = document.querySelector("#app");
 let active;
@@ -18,6 +20,10 @@ function signOut() {
 }
 
 async function refresh() {
+  if (isRecoveryRoute()) {
+    await bootRecovery();
+    return;
+  }
   active?.abort();
   const token = new AbortController();
   active = token;

@@ -1,4 +1,15 @@
-from src.models import audit, cases, reviews, runs, users  # Register the tables.
+from src.models import (  # Register the tables.
+    audit,
+    cases,
+    recovery_batches,
+    recovery_conflicts,
+    recovery_deliveries,
+    recovery_materials,
+    recovery_sites,
+    reviews,
+    runs,
+    users,
+)
 from src.models.base import metadata
 
 

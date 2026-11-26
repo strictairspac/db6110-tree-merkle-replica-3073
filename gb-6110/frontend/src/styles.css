@@ -115,3 +115,23 @@ td a[aria-current=true] { font-weight: 750; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 换机备份点验恢复 */
+.rail-switch {
+  display: block; margin-top: .4rem; padding: .55rem .6rem; font-size: .86rem;
+  color: var(--rail-ink); text-decoration: none; border: 1px solid currentColor;
+  border-radius: var(--radius); opacity: .9;
+}
+.rail-switch:hover { opacity: 1; background: var(--rail-highlight); }
+.state-recovery-pending { color: var(--muted); }
+.state-recovery-restored { color: var(--accent); }
+.state-recovery-conflict { color: var(--signal); }
+.outcome { border-left: var(--rail-size) solid var(--accent); }
+.chip {
+  display: inline-block; padding: .25rem .6rem; border-radius: 999px;
+  background: var(--tint); font-size: .82rem; margin: .15rem .25rem .15rem 0;
+}
+.chip-conflict { color: var(--signal); }
+.chip-inserted, .chip-bound, .chip-restored { color: var(--accent); font-weight: 700; }
+#batch-detail pre { max-height: 12rem; }
+#delivery-form textarea, #site-form input { max-width: 100%; }

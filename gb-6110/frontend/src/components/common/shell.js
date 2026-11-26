@@ -11,6 +11,7 @@ export function shell(config, user, route, page, signOut) {
       el("a", {class: "brand", href: "#overview"}, config.title),
       el("p", {class: "rail-direction"}, config.direction),
       el("nav", {"aria-label": "业务模块"}, links),
+      el("a", {class: "rail-switch", href: "#/recovery/dashboard"}, "换机备份点验恢复 →"),
       el("div", {class: "rail-user"}, el("span", {}, Roles[user.role]),
         el("button", {class: "quiet", onclick: signOut, type: "button"}, "退出"))),
     el("main", {id: "content", class: "workspace", "data-route": route.id ? `${route.name}/${route.id}` : route.name}, page));

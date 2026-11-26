@@ -17,6 +17,31 @@
 
 每个叶区间由固定键域推导，输入顺序不影响摘要。叶以按树号排序的规范 JSON 计算 SHA-256，两个子摘要带类型前缀合并为父摘要。只对摘要不同的叶逐键比较。构树会读完双方输入，比较摘要的计数仅表示已建树后的递归比对开销。演练使用同一应用中提供的两份快照，MySQL 保存记录与证据，不连真实主从，也不自动修复终端数据。
 
+## 换机备份点验恢复
+
+站点换机后，从历次备份中挑批次点验恢复。独立工作台入口在侧栏「换机备份点验恢复 →」，路由前缀 `#/recovery/`，与上面的 Merkle 点验互不影响，共用同一套账号与鉴权。
+
+业务口径（见 `backend/src/domain/recovery.py`、`backend/src/services/recovery.py`）：
+
+- **各归原站**：资料、批次、签核都以 `site_code` 隔离，两个站点同号的 `batch_no`、`material_code` 互不干扰，自然键分别为 `(site_code, material_code)` 与 `(site_code, batch_no)`。
+- **乱序归集**：备份来件（delivery）可携带 `material`、`result`、`signoff` 三类载体中的任意组合，顺序无关。
+- **缺料待补**：先到结果但缺原资料的批次标记 `pending`；资料补齐后连同原结果一起查到，自动转 `restored`。
+- **签核不丢**：签核可随包到达，也可单独成包后到；批次未恢复时先挂在批次上，恢复后仍保留。已签备份先恢复、早期备份后到时，签核不被覆盖。
+- **冲突留核**：同批次结果或同号资料内容不一致（摘要不同）时，来件不覆盖已恢复数据，写入 `recovery_conflicts` 并把批次置为 `conflict`；已恢复的其他批次照常查询。复核员核对后批次自动回到可查状态。
+- **中断幂等**：以 `delivery_code` 为幂等键，重试同一来件直接跳过，不重复入库；同类未决冲突只登记一条。
+
+| 接口 | 方法 | 说明 |
+|---|---|---|
+| `/recovery/sites` | GET / POST | 原站清单 / 登记原站（operator） |
+| `/recovery/deliveries` | POST | 接收一次备份来件（operator），按 `delivery_code` 幂等 |
+| `/recovery/batches` | GET | 恢复批次，可按 `site_code`、`status` 过滤 |
+| `/recovery/materials` | GET | 站点原始资料 |
+| `/recovery/conflicts` | GET | 待核对/已核对冲突，可按 `state` 过滤 |
+| `/recovery/conflicts/{id}/resolve` | POST | 标记已核对（reviewer） |
+| `/recovery/sites/{site}/batches/{batch}/evidence` | GET | 下载资料+批次+冲突的恢复证据 JSON |
+
+批次状态：`pending`（待补资料）、`restored`（已恢复）、`conflict`（留待核对）。演示数据由 `backend/src/domain/recovery_fixtures.py` 提供，覆盖待补→恢复、后到补签、结果冲突、重复来件幂等完整序列。
+
 ## 启动
 
 ```sh
